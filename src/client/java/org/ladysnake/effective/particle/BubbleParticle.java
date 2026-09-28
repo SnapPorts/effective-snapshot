@@ -2,62 +2,65 @@ package org.ladysnake.effective.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.particle.*;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 
-public class BubbleParticle extends SpriteBillboardParticle {
-	public BubbleParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-		super(world, x, y, z, velocityX, velocityY, velocityZ);
+public class BubbleParticle extends SingleQuadParticle {
+	private final SpriteSet spriteProvider;
 
-		this.velocityX = velocityX;
-		this.velocityY = velocityY;
-		this.velocityZ = velocityZ;
-		this.velocityMultiplier = .9f;
+	public BubbleParticle(ClientLevel world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteSet spriteProvider) {
+		super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.first());
+		this.spriteProvider = spriteProvider;
+		this.setSpriteFromAge(spriteProvider);
 
-		this.maxAge = 60 + world.random.nextInt(60);
-		this.scale = .05f + world.random.nextFloat() * .05f;
+		this.xd = velocityX;
+		this.yd = velocityY;
+		this.zd = velocityZ;
 
-		this.setSpriteForAge(spriteProvider);
+		this.quadSize = 0.05f + world.getRandom().nextFloat() * 0.05f;
+		this.lifetime = 60 + world.getRandom().nextInt(60);
 	}
 
-	public ParticleTextureSheet getType() {
-		return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+	@Override
+	protected SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 
+	@Override
 	public void tick() {
-		this.prevPosX = this.x;
-		this.prevPosY = this.y;
-		this.prevPosZ = this.z;
-		if (this.age++ >= this.maxAge || !world.isWater(BlockPos.ofFloored(this.x, this.y, this.z))) {
-			this.markDead();
-		} else {
-			this.move(this.velocityX, this.velocityY, this.velocityZ);
-			if (this.ascending && this.y == this.prevPosY) {
-				this.velocityX *= 1.1;
-				this.velocityZ *= 1.1;
-			}
+		this.xo = this.x;
+		this.yo = this.y;
+		this.zo = this.z;
 
-			this.velocityX = this.velocityX * (double) this.velocityMultiplier;
-			this.velocityZ = this.velocityZ * (double) this.velocityMultiplier;
-			if (this.onGround) {
-				this.velocityX *= 0.7F;
-				this.velocityZ *= 0.7F;
-			}
+		if (this.age++ >= this.lifetime || !this.level.getFluidState(BlockPos.containing(this.x, this.y, this.z)).is(FluidTags.WATER)) {
+			this.remove();
+			return;
 		}
+
+		this.setSpriteFromAge(this.spriteProvider);
+		this.move(this.xd, this.yd, this.zd);
+		this.xd *= 0.85D;
+		this.yd *= 0.85D;
+		this.zd *= 0.85D;
 	}
 
 	@Environment(EnvType.CLIENT)
-	public static class Factory implements ParticleFactory<SimpleParticleType> {
-		private final SpriteProvider spriteProvider;
+	public static class Factory implements ParticleProvider<SimpleParticleType> {
+		private final SpriteSet spriteProvider;
 
-		public Factory(SpriteProvider spriteProvider) {
+		public Factory(SpriteSet spriteProvider) {
 			this.spriteProvider = spriteProvider;
 		}
 
 		@Override
-		public Particle createParticle(SimpleParticleType parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+		public Particle createParticle(SimpleParticleType parameters, ClientLevel world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, RandomSource random) {
 			return new BubbleParticle(world, x, y, z, velocityX, velocityY, velocityZ, this.spriteProvider);
 		}
 	}

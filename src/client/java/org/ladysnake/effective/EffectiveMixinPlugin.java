@@ -1,6 +1,5 @@
 package org.ladysnake.effective;
 
-import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -20,9 +19,6 @@ public class EffectiveMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		if (mixinClassName.startsWith("ladysnake.effective.mixin.water.integration.sodium")) {
-			return FabricLoader.getInstance().isModLoaded("sodium");
-		}
 		return true;
 	}
 

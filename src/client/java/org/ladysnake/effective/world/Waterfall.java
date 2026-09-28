@@ -1,6 +1,6 @@
 package org.ladysnake.effective.world;
 
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
 import java.awt.*;
 

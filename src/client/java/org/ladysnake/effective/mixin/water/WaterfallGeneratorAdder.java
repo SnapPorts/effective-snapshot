@@ -1,11 +1,10 @@
 package org.ladysnake.effective.mixin.water;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.block.FluidRenderer;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockRenderView;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import org.ladysnake.effective.world.WaterfallCloudGenerators;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,8 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FluidRenderer.class)
 public class WaterfallGeneratorAdder {
-	@Inject(method = "render", at = @At("HEAD"))
-	public void effective$generateWaterfall(BlockRenderView world, BlockPos pos, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState, CallbackInfo ci) {
-		WaterfallCloudGenerators.addGenerator(fluidState, pos.toImmutable());
+	@Inject(method = "tesselate", at = @At("HEAD"))
+	private void effective$addWaterfallGenerator(BlockAndTintGetter level, BlockPos pos, FluidRenderer.Output output, BlockState blockState, FluidState fluidState, CallbackInfo ci) {
+		WaterfallCloudGenerators.addGenerator(fluidState, pos.immutable());
 	}
 }
+
