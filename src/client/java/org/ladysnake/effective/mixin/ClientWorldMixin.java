@@ -47,8 +47,8 @@ public abstract class ClientWorldMixin extends Level {
 	@Final
 	private Minecraft minecraft;
 
-	protected ClientWorldMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, boolean isDebug, int maxChainedNeighborUpdates) {
-		super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
+	protected ClientWorldMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isDebug, int maxChainedNeighborUpdates) {
+		super(levelData, dimension, registryAccess, dimensionTypeRegistration, isDebug, maxChainedNeighborUpdates);
 	}
 
 	@ModifyConstant(method = "animateTick", constant = @Constant(intValue = 667))

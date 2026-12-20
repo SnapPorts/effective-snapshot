@@ -45,7 +45,7 @@ public class WaterfallGeneratorTicker {
 			int originalX = pos.getX(), originalY = pos.getY(), originalZ = pos.getZ();
 			for (Direction direction : Direction.values()) {
 				FluidState state = world.getFluidState(pos.set(originalX + direction.getStepX(), originalY + direction.getStepY(), originalZ + direction.getStepZ()));
-				if (!flowingWater.contains(pos) && state.getType() == Fluids.FLOWING_WATER) {
+				if (!flowingWater.contains(pos) && state.getType() == Fluids.WATER && !state.isSource()) {
 					flowingWater.add(pos.immutable());
 					gatherWater(flowingWater, world, pos);
 				}

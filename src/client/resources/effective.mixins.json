@@ -8,7 +8,6 @@
     "BlockMixin",
     "ClientWorldMixin",
     "ParticleEngineMixin",
-    "ParticleResourcesMixin",
     "chest_bubbles.UnderwaterOpenChestBubbleSpawner",
     "chest_bubbles.UnderwaterOpenEnderChestBubbleSpawner",
     "chorus_petals.BrokenChorusFlowerPetalSpawner",

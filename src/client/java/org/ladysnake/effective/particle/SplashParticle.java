@@ -8,7 +8,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.BiomeColors;
@@ -32,23 +31,8 @@ import org.ladysnake.effective.render.entity.model.SplashModel;
 import org.ladysnake.effective.render.entity.model.SplashRimModel;
 import org.ladysnake.effective.utils.EffectiveUtils;
 
-public class SplashParticle extends SingleQuadParticle {
-	public float widthMultiplier = 1.0f;
-	public float heightMultiplier = 1.0f;
-	public int wave1End = 12;
-	public int wave2Start = 7;
-	public int wave2End = 24;
-	private final SpriteSet spriteProvider;
 import java.util.List;
 
-	protected SplashParticle(ClientLevel world, double x, double y, double z, SpriteSet spriteProvider) {
-		super(world, x, y, z, 0, 0, 0, spriteProvider.first());
-		this.spriteProvider = spriteProvider;
-		this.xd = 0;
-		this.yd = 0;
-		this.zd = 0;
-		this.lifetime = 24;
-		this.quadSize = 0.5f;
 public class SplashParticle extends Particle {
 	static final int MAX_FRAME = 12;
 	private static final Vector3f WAVE_1_SCALE = new Vector3f(1.0f, 1.0f, 1.0f);
@@ -82,14 +66,10 @@ public class SplashParticle extends Particle {
 	}
 
 	@Override
-	protected SingleQuadParticle.Layer getLayer() {
-		return SingleQuadParticle.Layer.TRANSLUCENT;
 	public ParticleRenderType getGroup() {
 		return SplashParticleGroup.SPLASH_RENDER_TYPE;
 	}
 
-	public ParticleOptions getDropletParticle() {
-		return EffectiveParticles.DROPLET;
 	public void extractSubmissions(List<SplashParticleGroup.ModelSubmission> submissions, Camera camera, float tickDelta) {
 		if (this.age <= this.wave1End) {
 			int frame = Math.round(((float) this.age / (float) this.wave1End) * MAX_FRAME);
@@ -106,7 +86,7 @@ public class SplashParticle extends Particle {
 			this.waterColor = BiomeColors.getAverageWaterColor(this.level, BlockPos.containing(this.x, this.y, this.z)) | 0xFF000000;
 		}
 
-		int clampedFrame = Mth.clamp(frame, 0, MAX_FRAME);
+		int clampedFrame = Math.clamp(frame, 0, MAX_FRAME);
 		Identifier texture = Effective.id("textures/entity/splash/splash_" + clampedFrame + ".png");
 		RenderType layer = RenderTypes.entityTranslucent(texture);
 		Identifier rimTexture = Effective.id("textures/entity/splash/splash_rim_" + clampedFrame + ".png");
@@ -159,20 +139,12 @@ public class SplashParticle extends Particle {
 			return;
 		}
 
-		this.setSpriteFromAge(this.spriteProvider);
-
 		if (this.age == 1) {
-			for (int i = 0; i < this.widthMultiplier * 10f; i++) {
 			for (int i = 0; i < this.widthMultiplier * 10.0F; i++) {
 				this.level.addParticle(
 					this.getDropletParticle(),
-					this.x + EffectiveUtils.getRandomFloatOrNegative(this.random) * this.widthMultiplier / 5f,
 					this.x + (EffectiveUtils.getRandomFloatOrNegative(this.random) * this.widthMultiplier / 5.0F),
 					this.y,
-					this.z + EffectiveUtils.getRandomFloatOrNegative(this.random) * this.widthMultiplier / 5f,
-					EffectiveUtils.getRandomFloatOrNegative(this.random) / 5f * this.widthMultiplier / 2.5f,
-					this.random.nextFloat() * this.heightMultiplier + 0.1f,
-					EffectiveUtils.getRandomFloatOrNegative(this.random) / 5f * this.widthMultiplier / 2.5f
 					this.z + (EffectiveUtils.getRandomFloatOrNegative(this.random) * this.widthMultiplier / 5.0F),
 					EffectiveUtils.getRandomFloatOrNegative(this.random) / 5.0F * this.widthMultiplier / 2.5F,
 					this.random.nextFloat() / 10.0F + this.heightMultiplier / 2.8F,
@@ -208,30 +180,20 @@ public class SplashParticle extends Particle {
 
 	@Environment(EnvType.CLIENT)
 	public static class Factory implements ParticleProvider<SimpleParticleType> {
-		private final SpriteSet spriteProvider;
-
-		public Factory(SpriteSet spriteProvider) {
-			this.spriteProvider = spriteProvider;
 		public Factory(SpriteSet ignored) {
 		}
 
 		@Override
 		public Particle createParticle(SimpleParticleType parameters, ClientLevel world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, RandomSource random) {
-			SplashParticle instance = new SplashParticle(world, x, y, z, this.spriteProvider);
 			SplashParticle instance = new SplashParticle(world, x, y, z);
 			if (parameters instanceof SplashParticleType splashParameters && splashParameters.initialData != null) {
-				final float width = (float) splashParameters.initialData.width() * 2;
 				final float width = (float) splashParameters.initialData.width() * 2.0F;
 				instance.widthMultiplier = width;
 				instance.heightMultiplier = (float) splashParameters.initialData.velocityY() * width;
-				instance.wave1End = 10 + Math.round(width * 1.2f);
-				instance.wave2Start = 6 + Math.round(width * 0.7f);
-				instance.wave2End = 20 + Math.round(width * 2.4f);
 				instance.wave1End = 10 + Math.round(width * 1.2F);
 				instance.wave2Start = 6 + Math.round(width * 0.7F);
 				instance.wave2End = 20 + Math.round(width * 2.4F);
 				instance.lifetime = instance.wave2End;
-				instance.quadSize = Math.max(0.35f, width * 0.45f);
 			}
 			return instance;
 		}

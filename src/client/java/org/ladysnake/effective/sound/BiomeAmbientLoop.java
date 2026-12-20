@@ -43,7 +43,7 @@ public class BiomeAmbientLoop extends AbstractTickableSoundInstance {
 		ClientLevel world = Minecraft.getInstance().level;
 		if (world != null && !this.player.isRemoved() && !this.player.isUnderWater() && this.transitionTimer >= 0 && volumeAdjustor > 0) {
 			this.transitionTimer = Math.min(this.transitionTimer + (this.ambientConditions.predicate().shouldPlay(this.player.level(), this.player.blockPosition(), this.player) ? 1 : -1), TRANSITION_TIME);
-			this.volume = Mth.clamp((float) this.transitionTimer / (float) TRANSITION_TIME, 0.0F, volumeAdjustor);
+			this.volume = Math.clamp((float) this.transitionTimer / (float) TRANSITION_TIME, 0.0F, volumeAdjustor);
 		} else {
 			this.stop();
 		}

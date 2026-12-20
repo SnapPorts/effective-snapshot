@@ -31,7 +31,7 @@ public class WaterfallCloudGenerators {
 	private static Level lastWorld = null;
 
 	public static void addGenerator(FluidState state, BlockPos pos) {
-		if (pos == null || !EffectiveConfig.cascades || state.getType() != Fluids.FLOWING_WATER) {
+		if (pos == null || !EffectiveConfig.cascades || state.getType() != Fluids.WATER || state.isSource()) {
 			return;
 		}
 		Level level = Minecraft.getInstance().level;
@@ -100,7 +100,7 @@ public class WaterfallCloudGenerators {
 		boolean isSilent = false;
 		Color mistColor = new Color(0xFFFFFF);
 
-		if (!EffectiveConfig.cascades || fluidState.getType() != Fluids.FLOWING_WATER || world == null) {
+		if (!EffectiveConfig.cascades || fluidState.getType() != Fluids.WATER || fluidState.isSource() || world == null) {
 			return NO_WATERFALL;
 		}
 		Minecraft client = Minecraft.getInstance();

@@ -32,7 +32,6 @@ public class DropletParticle extends SingleQuadParticle {
 
 	@Override
 	protected SingleQuadParticle.Layer getLayer() {
-		return SingleQuadParticle.Layer.OPAQUE;
 		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 

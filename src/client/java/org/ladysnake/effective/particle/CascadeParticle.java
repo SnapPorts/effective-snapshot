@@ -26,8 +26,6 @@ public class CascadeParticle extends SingleQuadParticle {
 
 		this.quadSize = 0.6f + world.getRandom().nextFloat() * 0.3f;
 		this.lifetime = 15 + world.getRandom().nextInt(10);
-		this.quadSize = 1.0f;
-		this.lifetime = 10;
 	}
 
 	@Override
@@ -40,29 +38,19 @@ public class CascadeParticle extends SingleQuadParticle {
 		this.xo = this.x;
 		this.yo = this.y;
 		this.zo = this.z;
-		super.tick();
-		this.setSpriteFromAge(this.spriteProvider);
 
 		if (this.age++ >= this.lifetime) {
 			this.remove();
 			return;
+		}
+
+		this.setSpriteFromAge(this.spriteProvider);
+		this.yd -= 0.015D;
 		if (this.onGround || (this.age > 10 && this.level.getBlockState(BlockPos.containing(this.x, this.y + this.yd, this.z)).getBlock() == Blocks.WATER)) {
 			this.xd *= 0.5f;
 			this.yd *= 0.5f;
 			this.zd *= 0.5f;
 		}
-
-		this.setSpriteFromAge(this.spriteProvider);
-		this.yd -= 0.015D;
-		if (this.level.getBlockState(BlockPos.containing(this.x, this.y + this.yd, this.z)).getBlock() == Blocks.WATER && this.level.getBlockState(BlockPos.containing(this.x, this.y, this.z)).isAir()) {
-			this.xd *= 0.9;
-			this.yd *= 0.9;
-			this.zd *= 0.9;
-		}
-
-		this.xd *= 0.95f;
-		this.yd -= 0.02f;
-		this.zd *= 0.95f;
 
 		this.move(this.xd, this.yd, this.zd);
 		this.xd *= 0.92D;

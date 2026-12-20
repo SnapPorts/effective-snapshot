@@ -23,8 +23,9 @@ public abstract class WaterfallCloudSpawner {
 
 	@Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("RETURN"))
 	private void effective$flowingWaterCascade(BlockPos pos, BlockState state, int flags, int maxUpdateDepth, CallbackInfoReturnable<Boolean> cir) {
-		if (cir.getReturnValueZ() && EffectiveConfig.shouldFlowingWaterSpawnParticlesOnFirstTick && getFluidState(pos).getType() == Fluids.FLOWING_WATER) {
-			WaterfallCloudGenerators.addWaterfallCloud(Level.class.cast(this), new Waterfall(pos, getFluidState(pos).getOwnHeight() / 2f, true, new Color(0xFFFFFF)));
+		FluidState fluidState = getFluidState(pos);
+		if (cir.getReturnValueZ() && EffectiveConfig.shouldFlowingWaterSpawnParticlesOnFirstTick && fluidState.getType() == Fluids.WATER && !fluidState.isSource()) {
+			WaterfallCloudGenerators.addWaterfallCloud(Level.class.cast(this), new Waterfall(pos, fluidState.getOwnHeight() / 2f, true, new Color(0xFFFFFF)));
 		}
 	}
 }
